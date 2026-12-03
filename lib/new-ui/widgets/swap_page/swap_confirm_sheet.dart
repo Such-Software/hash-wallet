@@ -43,6 +43,15 @@ class SwapConfirmSheet extends StatefulWidget {
 }
 
 class _SwapConfirmSheetState extends State<SwapConfirmSheet> {
+  ReactionDisposer? _stateReaction;
+
+  @override
+  void dispose() {
+    _stateReaction?.call();
+    widget.exchangeTradeViewModel.dispose();
+    super.dispose();
+  }
+
   void beginSend() async {
     final sendVM = widget.exchangeTradeViewModel.sendViewModel;
 
@@ -81,7 +90,8 @@ class _SwapConfirmSheetState extends State<SwapConfirmSheet> {
       beginSend();
     }
 
-    reaction((context) => widget.exchangeTradeViewModel.sendViewModel.state, (state) {
+    _stateReaction =
+        reaction((context) => widget.exchangeTradeViewModel.sendViewModel.state, (state) {
       if (state is TransactionCommitted) {
         Future.delayed(const Duration(seconds: 2), () {
           if (mounted) Navigator.of(context).pop();

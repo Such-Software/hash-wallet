@@ -55,7 +55,24 @@ class MoonPayProvider extends BuyProvider {
 
   static const _transactionsSuffix = "/v1/transactions";
 
-  static const List<CryptoCurrency> _notSupportedCrypto = [];
+  /// MoonPay's code for [currency], or null where we do not offer Buy.
+  ///
+  /// MoonPay's codes name a network, and ours differ for tokens and layer 2
+  /// chains, so a wrong code could deliver coins on the wrong network. The
+  /// exchange-helper signer refuses anything outside this list: change both.
+  static String? currencyCodeFor(CryptoCurrency currency) =>
+      currency.tag == null ? _currencyCodes[currency.title] : null;
+
+  static const _currencyCodes = {
+    'BTC': 'btc',
+    'ETH': 'eth',
+    'LTC': 'ltc',
+    'BCH': 'bch',
+    'DOGE': 'doge',
+  };
+
+  static final List<CryptoCurrency> _notSupportedCrypto =
+      CryptoCurrency.all.where((currency) => currencyCodeFor(currency) == null).toList();
   static const List<FiatCurrency> _notSupportedFiat = [];
 
   static String get _exchangeHelperApiKey => secrets.exchangeHelperApiKey;
@@ -127,7 +144,6 @@ class MoonPayProvider extends BuyProvider {
     );
 
     if (response.statusCode == 200) {
-      printV(jsonDecode(response.body) as Map<String, dynamic>);
       return (jsonDecode(response.body) as Map<String, dynamic>)["query"] as String;
     } else {
       throw Exception(
@@ -220,6 +236,9 @@ class MoonPayProvider extends BuyProvider {
     String? customPaymentMethodType,
     String? countryCode,
   }) async {
+    final currencyCode = currencyCodeFor(cryptoCurrency);
+    if (currencyCode == null) return null;
+
     String? paymentMethod;
 
     if (paymentType != null && paymentType != PaymentType.all) {
@@ -228,7 +247,7 @@ class MoonPayProvider extends BuyProvider {
 
     final action = isBuyAction ? "buy" : "sell";
 
-    final formattedCryptoCurrency = _normalizeCurrency(cryptoCurrency);
+    final formattedCryptoCurrency = currencyCode;
     final baseCurrencyCode =
         isBuyAction ? fiatCurrency.name.toLowerCase() : cryptoCurrency.title.toLowerCase();
 
@@ -319,10 +338,17 @@ class MoonPayProvider extends BuyProvider {
       if (!isBuyAction) 'refundWalletAddress': cryptoCurrencyAddress
     };
 
-    if (isBuyAction) params['currencyCode'] = quote.cryptoCurrency.name;
     if (!isBuyAction) params['quoteCurrencyCode'] = quote.cryptoCurrency.name;
 
     try {
+      if (isBuyAction) {
+        final currencyCode = currencyCodeFor(quote.cryptoCurrency);
+        if (currencyCode == null) {
+          throw Exception('${quote.cryptoCurrency} is not available through MoonPay');
+        }
+        params['currencyCode'] = currencyCode;
+      }
+
       final uri = await requestMoonPayUrl(
           walletAddress: cryptoCurrencyAddress,
           isBuyAction: isBuyAction,
@@ -390,17 +416,5 @@ class MoonPayProvider extends BuyProvider {
         amount: amount.toString(),
         receiveAddress: wallet.walletAddresses.address,
         walletId: wallet.id);
-  }
-
-  String _normalizeCurrency(CryptoCurrency currency) {
-    if (currency.tag == 'POLY') {
-      return '${currency.title.toLowerCase()}_polygon';
-    }
-
-    if (currency.tag == 'TRX') {
-      return '${currency.title.toLowerCase()}_trx';
-    }
-
-    return currency.toString().toLowerCase();
   }
 }

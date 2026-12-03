@@ -140,16 +140,6 @@
         </dict>
         <dict>
             <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>nano-gpt</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>nano-gpt</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
             <string>Editor</string>
             <key>CFBundleURLName</key>
             <string>bitcoincash</string>
@@ -192,37 +182,6 @@
             <key>CFBundleTypeRole</key>
             <string>Viewer</string>
             <key>CFBundleURLName</key>
-            <string>solana-wallet</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>solana</string>
-                <string>solana-wallet</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>tron</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>tron</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>tron-wallet</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>tron-wallet</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
             <string>wownero</string>
             <key>CFBundleURLSchemes</key>
             <array>
@@ -243,50 +202,10 @@
             <key>CFBundleTypeRole</key>
             <string>Viewer</string>
             <key>CFBundleURLName</key>
-            <string>zano</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>zano</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>zano-wallet</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>zano-wallet</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>decred</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>decred</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>decred-wallet</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>decred-wallet</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
             <string>dogecoin</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>dash</string>
+                <string>dogecoin</string>
             </array>
         </dict>
         <dict>
@@ -357,46 +276,6 @@
             <key>CFBundleURLSchemes</key>
             <array>
                 <string>bsc-wallet</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>zcash</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>zcash</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>zcash-wallet</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>zcash-wallet</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>lightning</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>lightning</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Viewer</string>
-            <key>CFBundleURLName</key>
-            <string>lightning-wallet</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>lightning-wallet</string>
             </array>
         </dict>
     </array>

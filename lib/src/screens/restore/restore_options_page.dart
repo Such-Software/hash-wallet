@@ -45,10 +45,6 @@ class _RestoreOptionsBodyState extends State<_RestoreOptionsBody> {
       ? 'assets/images/restore_hw_dark.png'
       : 'assets/images/restore_hw.png';
 
-  String get imageRestoreCupcakePath => widget.themeType == ThemeType.dark
-      ? 'assets/images/restore_hashbag.png'
-      : 'assets/images/restore_hashbag.png';
-
   String get imageRestoreQRPath => widget.themeType == ThemeType.dark
       ? 'assets/images/restore_qr_dark.png'
       : 'assets/images/restore_qr.png';
@@ -64,7 +60,6 @@ class _RestoreOptionsBodyState extends State<_RestoreOptionsBody> {
   @override
   Widget build(BuildContext context) {
     final imageRestoreHW = Image.asset(imageRestoreHWPath, width: 55);
-    final imageRestoreCupcake = Image.asset(imageRestoreCupcakePath, width: 55);
     final imageRestoreQR = Image.asset(imageRestoreQRPath, width: 55);
     final imageSeedKeys = Image.asset(imageRestoreHotWalletPath, width: 55);
     final imageRestoreBackup = Image.asset(imageRestoreBackupPath, width: 55);
@@ -84,17 +79,6 @@ class _RestoreOptionsBodyState extends State<_RestoreOptionsBody> {
                 title: S.of(context).restore_title_from_seed_keys,
                 description: S.of(context).restore_description_from_seed_keys,
               ),
-              if (FeatureFlag.hasBitcoinViewOnly && DeviceInfo.instance.isMobile)
-                Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: OptionTile(
-                    key: ValueKey('restore_options_from_cupcake_button_key'),
-                    onPressed: () => _onScanQRCode(context),
-                    image: imageRestoreCupcake,
-                    title: S.of(context).restore_title_from_cupcake,
-                    description: S.of(context).restore_description_from_cupcake,
-                  ),
-                ),
               Padding(
                 padding: EdgeInsets.only(top: 12),
                 child: OptionTile(

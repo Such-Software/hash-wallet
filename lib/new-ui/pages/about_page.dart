@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:hash_wallet/entities/new_ui_entities/list_item/list_item_regular_row.dart';
 import 'package:hash_wallet/generated/i18n.dart';
 import 'package:hash_wallet/new-ui/widgets/modal_page_wrapper.dart';
@@ -8,24 +6,6 @@ import 'package:hash_wallet/src/widgets/hash_image_widget.dart';
 import 'package:hash_wallet/src/widgets/new_list_row/new_list_section.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-// written by people who happened to read my slack message in 2025
-// whoever works on this codebase in the future, feel free to add your own mark here
-const List<String> aboutPageEasterEggs = [
-  "Designed in (S)pain",
-  "Proudly managing over 🤷‍♂️ XMR",
-  "The bag is not a lie 💰",
-  "I don’t play soccer because I enjoy the sport. I’m just doing it for kicks.",
-  "Markets in red? Big deal.\nWhat color is the grass outside?",
-  "Conquered Web3, now working on Web6-7",
-  "Proud owner of none of your funds\n(we are not impressed)",
-  "*writing down my seedphrase*\nhash hash hash hash hash hash hash ha...",
-  "Don't forget to actually use your crypto to pay for stuff in the real world 🙂",
-  "A chain of blocks? That's preposterous!",
-  "IOU a hug <3",
-  "Warning: up to 4.8% programmed by cats",
-  "We love collecting your data <3\nWe're just really incompetent at it"
-];
 
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key, required this.appVersion});
@@ -37,19 +17,6 @@ class AboutPage extends StatefulWidget {
 }
 
 class _AboutPageState extends State<AboutPage> {
-  static const int easterEggTreshold = 5;
-  String _bottomText = S.current.payment_made_easy;
-  int _easterEggCounter = 0;
-
-  void _easterEgg() {
-    _easterEggCounter++;
-    if (_easterEggCounter == easterEggTreshold) {
-      setState(() {
-        _bottomText = aboutPageEasterEggs.elementAt(Random().nextInt(aboutPageEasterEggs.length));
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return ModalPageWrapper(
@@ -68,13 +35,10 @@ class _AboutPageState extends State<AboutPage> {
                   spacing: 16,
                   children: [
                     SizedBox(),
-                    GestureDetector(
-                      onTap: _easterEgg,
-                      child: HashImageWidget(
-                        imageUrl: "assets/new-ui/hash_squircle_icon.svg",
-                        width: 128,
-                        height: 128,
-                      ),
+                    HashImageWidget(
+                      imageUrl: "assets/new-ui/hash_squircle_icon.svg",
+                      width: 128,
+                      height: 128,
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -96,7 +60,7 @@ class _AboutPageState extends State<AboutPage> {
                       child: Wrap(
                         children: [
                           Text(
-                            _bottomText,
+                            S.of(context).payment_made_easy,
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),

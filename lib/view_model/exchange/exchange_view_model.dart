@@ -1126,6 +1126,15 @@ abstract class ExchangeViewModelBase extends WalletChangeListenerViewModel with 
       }
     }
 
+    // Check before a provider opens a trade that this wallet could never fund.
+    if (!isSendFromExternal && !await _canCoverDeposit()) {
+      tradeState = TradeIsCreatedFailure(
+        title: S.current.trade_not_created,
+        error: S.current.insufficient_funds_for_tx,
+      );
+      return;
+    }
+
     if (depositCurrency == CryptoCurrency.btcln &&
         wallet.type == WalletType.bitcoin &&
         depositAddress == wallet.walletAddresses.addressForExchange) {
@@ -1389,6 +1398,37 @@ abstract class ExchangeViewModelBase extends WalletChangeListenerViewModel with 
   void enableFixedRateMode() {
     isSendAllEnabled = false;
     isFixedRateMode = true;
+  }
+
+  /// False only when the wallet is known to hold less than the deposit. Fees are
+  /// left to the transaction itself.
+  Future<bool> _canCoverDeposit() async {
+    final deposit = _depositAmount;
+    if (deposit == null) return true;
+
+    try {
+      if (depositCurrency == wallet.currency &&
+          const [
+            WalletType.monero,
+            WalletType.wownero,
+            WalletType.bitcoin,
+            WalletType.litecoin,
+            WalletType.bitcoinCash,
+            WalletType.dogecoin,
+          ].contains(wallet.type)) {
+        final spendable = await unspentCoinsListViewModel.getSendingBalance(UnspentCoinType.any);
+        return deposit.amount <= BigInt.from(spendable);
+      }
+
+      final available = wallet.balance.entries
+          .firstWhereOrNull((entry) => entry.key.titleAndTagEqual(depositCurrency))
+          ?.value
+          .available;
+      return available == null || deposit.amount <= available.amount;
+    } catch (e) {
+      printV('Could not check the balance before the swap: $e');
+      return true;
+    }
   }
 
   @action
@@ -1799,6 +1839,8 @@ abstract class ExchangeViewModelBase extends WalletChangeListenerViewModel with 
   }
 
   Future<bool> _isContractAddress(String chainName, String contractAddress) async {
+    if (secrets.moralisApiKey.isEmpty) return false;
+
     final uri = Uri.https(
       'deep-index.moralis.io',
       '/api/v2.2/erc20/metadata',

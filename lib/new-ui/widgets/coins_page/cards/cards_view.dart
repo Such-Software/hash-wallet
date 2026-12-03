@@ -207,7 +207,7 @@ class _CardsViewState extends State<CardsView> {
                 )
               ]
                   : (widget.dashboardViewModel.isEnabledTradeAction &&
-                          ProvidersHelper.getAvailableBuyProviderTypes().isNotEmpty)
+                          ProvidersHelper.canBuy(widget.dashboardViewModel.wallet.currency))
                   ? [
                 BalanceCardAction(
                   label: S.current.buy,

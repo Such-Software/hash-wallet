@@ -23,6 +23,7 @@ import 'package:hash_wallet/src/widgets/primary_button.dart';
 import 'package:hash_wallet/store/settings_store.dart';
 import 'package:hash_wallet/utils/exception_handler.dart';
 import 'package:hash_wallet/utils/feature_flag.dart';
+import 'package:hash_wallet/utils/device_info.dart';
 import 'package:hash_wallet/utils/responsive_layout_util.dart';
 import 'package:hash_wallet/utils/show_bar.dart';
 import 'package:hash_wallet/utils/show_pop_up.dart';
@@ -529,7 +530,8 @@ class WalletListBodyState extends State<WalletListBody> {
           // only pop the wallets route in mobile as it will go back to dashboard page
           // in desktop platforms the navigation tree is different
           unawaited(hideProgressText());
-          if (responsiveLayoutUtil.shouldRenderMobileUI) {
+          // (an iPad in landscape is wide, but it is not a desktop)
+          if (DeviceInfo.instance.isMobile || responsiveLayoutUtil.shouldRenderMobileUI) {
             // await Future.delayed(Duration(seconds: 1));
             if (!this.mounted) return;
             if (!context.mounted) return;

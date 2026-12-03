@@ -3,7 +3,6 @@ import 'package:hash_wallet/routes.dart';
 import 'package:hash_wallet/src/screens/base_page.dart';
 import 'package:hash_wallet/src/widgets/hash_image_widget.dart';
 import 'package:hash_wallet/src/widgets/option_tile.dart';
-import 'package:hash_wallet/utils/device_info.dart';
 import 'package:hash_wallet/view_model/support_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -41,9 +40,9 @@ class SupportPage extends BasePage {
             children: [
               OptionTile(
                 image: HashImageWidget(imageUrl: _imageSupportChat, width: 55, height: 55),
-                title: S.of(context).support_title_live_chat,
-                description: S.of(context).support_description_live_chat,
-                onPressed: () => _onPressedSupportChat(context),
+                title: 'Email',
+                description: supportViewModel.supportEmail,
+                onPressed: () => _launchUrl('mailto:${supportViewModel.supportEmail}'),
               ),
               OptionTile(
                 image: HashImageWidget(imageUrl: _imageSupportDocs, width: 55, height: 55),
@@ -61,14 +60,6 @@ class SupportPage extends BasePage {
           ),
         ),
       );
-
-  void _onPressedSupportChat(BuildContext context) {
-    if (DeviceInfo.instance.isDesktop) {
-      _launchUrl(supportViewModel.fetchUrl());
-    } else {
-      Navigator.of(context, rootNavigator: true).pushNamed(Routes.supportLiveChat);
-    }
-  }
 
   void _launchUrl(String url) async {
     try {

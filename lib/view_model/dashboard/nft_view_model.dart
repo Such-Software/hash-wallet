@@ -51,6 +51,9 @@ abstract class NFTViewModelBase with Store {
 
   static const _requestTimeout = Duration(seconds: 20);
 
+  /// NFTs are looked up through Moralis, which needs a key in the build.
+  static bool get isAvailable => secrets.moralisApiKey.isNotEmpty;
+
   Map<String, String> get _moralisHeaders => {
         "Accept": "application/json",
         "X-API-Key": secrets.moralisApiKey,
@@ -110,6 +113,10 @@ abstract class NFTViewModelBase with Store {
     }
 
     try {
+      // Without a key the request can only fail, and it would still give Moralis
+      // the wallet's address.
+      if (!NFTViewModelBase.isAvailable) return;
+
       final wallet = appStore.wallet!;
 
       if (!isNFTACtivatedChain(wallet.type, chainId: wallet.chainId)) {

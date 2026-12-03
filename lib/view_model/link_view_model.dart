@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:hash_wallet/entities/provider_types.dart';
 import 'package:hash_wallet/generated/i18n.dart';
 import 'package:hash_wallet/reactions/wallet_connect.dart';
 import 'package:hash_wallet/routes.dart';
@@ -33,7 +34,7 @@ class LinkViewModel {
   bool get isWalletConnectLink => currentLink?.authority == 'wc';
   bool get isNanoGptLink => currentLink?.scheme == 'nano-gpt';
   bool get isQuickActionLink =>
-      currentLink?.scheme == 'hashwallet' && currentLink?.host == 'quickaction';
+      currentLink?.scheme == 'hashbags' && currentLink?.host == 'quickaction';
 
   String? getRouteToGo() {
     if (isWalletConnectLink) {
@@ -68,7 +69,7 @@ class LinkViewModel {
         case "send":
           return Routes.send;
         case "buy":
-          return Routes.buySellPage;
+          return ProvidersHelper.canBuy(appStore.wallet!.currency) ? Routes.buySellPage : null;
       }
     }
 

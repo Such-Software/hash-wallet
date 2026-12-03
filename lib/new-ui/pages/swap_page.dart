@@ -313,6 +313,9 @@ class _NewSwapPageState extends State<NewSwapPage> {
           //     ? Navigator.of(context).pushReplacementNamed(Routes.exchangeTrade)
           //     : Navigator.of(context).pushReplacementNamed(Routes.exchangeConfirm);
           widget.exchangeViewModel.tradeStarted = true;
+          // Build the deposit from the trade that was just created, with no await
+          // in between for another trade to become current.
+          widget.exchangeViewModel.tradesStore.setTrade(state.trade);
           final vm = getIt.get<ExchangeTradeViewModel>();
           final page = SwapConfirmSheet(
             exchangeViewModel: widget.exchangeViewModel,

@@ -281,18 +281,13 @@ abstract class WowneroWalletBase
     try {
       _assertInitialHeight();
     } catch (_) {
-      // our restore height wasn't correct, so lets see if using the backup works:
+      // Our restore height wasn't correct, so use the wallet's date instead. The
+      // cache stays as it is: the wallet is open, and the file holds its
+      // transaction keys and polyseed.
       try {
-        await resetCache(name);
-        _assertInitialHeight();
-      } catch (e) {
-        // we still couldn't get a valid height from the backup?!:
-        // try to use the date instead:
-        try {
-          _setHeightFromDate();
-        } catch (_) {
-          // we still couldn't get a valid sync height :/
-        }
+        _setHeightFromDate();
+      } catch (_) {
+        // we still couldn't get a valid sync height :/
       }
     }
 
@@ -464,7 +459,7 @@ abstract class WowneroWalletBase
     await walletAddresses.updateAddressesInBox();
     await wownero_wallet.store();
     try {
-      await backupWalletFiles(name);
+      await backupWalletFiles(name, type: type);
     } catch (e) {
       printV("¯\\_(ツ)_/¯");
       printV(e);
@@ -511,7 +506,7 @@ abstract class WowneroWalletBase
         await currentAddressListFile.rename('$newWalletPath.address.txt');
       }
 
-      await backupWalletFiles(newWalletName);
+      await backupWalletFiles(newWalletName, type: type);
     } catch (e) {
       final currentWalletPath = await pathForWallet(name: name, type: type);
 

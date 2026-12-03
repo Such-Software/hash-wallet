@@ -22,12 +22,28 @@ class WalletLoadingService {
   WalletLoadingService(
     this.sharedPreferences,
     this.keyService,
-    this.walletServiceFactory,
-  );
+    this.walletServiceFactory, {
+    required this.canShowSeeds,
+  });
 
   final SharedPreferences sharedPreferences;
   final KeyService keyService;
   final WalletService Function(WalletType type) walletServiceFactory;
+
+  /// Whether the user has unlocked the app. Wallets load before the PIN is
+  /// entered, and a seed must not appear until then.
+  final bool Function() canShowSeeds;
+
+  /// Seeds of wallets that failed to load before the app was unlocked.
+  static String? _seedsAwaitingUnlock;
+
+  /// Call only after the user has passed every unlock step.
+  Future<void> showSeedsAwaitingUnlock() async {
+    final message = _seedsAwaitingUnlock;
+    if (message == null || navigatorKey.currentContext == null) return;
+    _seedsAwaitingUnlock = null;
+    await _showCorruptedSeedsNotice(message);
+  }
 
   Future<void> renameWallet(WalletType type, String name, String newName,
       {String? password}) async {
@@ -119,34 +135,38 @@ class WalletLoadingService {
         }
       }
 
-      // if all user's wallets are corrupted throw exception
       final msg = error.toString() + "\n" + corruptedWalletsSeeds;
-      if (navigatorKey.currentContext != null) {
-        await showPopUp<void>(
-            context: navigatorKey.currentContext!,
-            builder: (BuildContext context) {
-              return AlertWithTwoActions(
-                alertTitle: "Corrupted seeds",
-                alertContent: S.of(context).corrupted_seed_notice,
-                leftButtonText: S.of(context).cancel,
-                rightButtonText: S.of(context).show_seed,
-                actionLeftButton: () {
-                  if (context.mounted && Navigator.of(context).canPop()) {
-                    Navigator.of(context).pop();
-                  }
-                },
-                actionRightButton: () => showSeedsPopup(context, msg),
-              );
-            });
-      } else {
-        throw msg;
+      if (canShowSeeds()) {
+        if (navigatorKey.currentContext != null) await _showCorruptedSeedsNotice(msg);
+      } else if (wallet == null) {
+        // With another wallet open, authenticatedErrorStreamController shows the
+        // seeds after unlock. With none, the login page does.
+        _seedsAwaitingUnlock = msg;
       }
+      // Never put the seeds in the exception: it is written to the error log.
       if (wallet == null) {
-        throw Exception("Wallet is null");
+        throw Exception("Wallet is null: $error");
       }
       return wallet;
     }
   }
+
+  Future<void> _showCorruptedSeedsNotice(String message) => showPopUp<void>(
+      context: navigatorKey.currentContext!,
+      builder: (BuildContext context) {
+        return AlertWithTwoActions(
+          alertTitle: "Corrupted seeds",
+          alertContent: S.of(context).corrupted_seed_notice,
+          leftButtonText: S.of(context).cancel,
+          rightButtonText: S.of(context).show_seed,
+          actionLeftButton: () {
+            if (context.mounted && Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            }
+          },
+          actionRightButton: () => showSeedsPopup(context, message),
+        );
+      });
 
   Future<void> showSeedsPopup(BuildContext context, String message) async {
     Navigator.of(context).pop();

@@ -1,5 +1,6 @@
-Caught up with Cake Wallet 6.5: fixes and improvements for Monero, Bitcoin and hardware wallets
-Monero wallets that sometimes failed to open silently now open reliably
-Monero support on Trezor, and steadier Ledger and Trezor Bluetooth connections
-Refreshed seed backup screens and transaction history
-Faster Bitcoin wallet sync
+Buy (MoonPay) works again for Bitcoin, Ethereum, Litecoin, Bitcoin Cash and Dogecoin, and is shown only for those wallets
+Swap checks your balance before creating a trade
+New Wownero wallets sync from the current month instead of 2023
+Wownero wallets with a damaged cache can recover, and the original file is kept
+Duress PIN no longer survives a reinstall
+Removed links and options for services and coins Hash Bags does not support

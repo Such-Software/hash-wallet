@@ -44,4 +44,19 @@ void main() {
 
     expect(await provider.getAvailablePaymentTypes('USD', CryptoCurrency.btc, true), isEmpty);
   });
+
+  test('Buy is offered only where our code and network match MoonPay', () {
+    expect(MoonPayProvider.currencyCodeFor(CryptoCurrency.btc), 'btc');
+    expect(MoonPayProvider.currencyCodeFor(CryptoCurrency.ltc), 'ltc');
+    for (final currency in [
+      CryptoCurrency.wow,
+      CryptoCurrency.xmr,
+      CryptoCurrency.baseEth,
+      CryptoCurrency.arbEth,
+      CryptoCurrency.usdterc20,
+      CryptoCurrency.maticpoly,
+    ]) {
+      expect(MoonPayProvider.currencyCodeFor(currency), isNull, reason: currency.name);
+    }
+  });
 }

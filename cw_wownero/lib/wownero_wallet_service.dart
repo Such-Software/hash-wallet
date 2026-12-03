@@ -1,6 +1,5 @@
 import 'dart:ffi';
 import 'dart:io';
-import 'package:cw_core/monero_wallet_utils.dart';
 import 'package:cw_core/pathForWallet.dart';
 import 'package:cw_core/unspent_coins_info.dart';
 import 'package:cw_core/utils/print_verbose.dart';
@@ -14,6 +13,7 @@ import 'package:cw_wownero/api/account_list.dart';
 import 'package:cw_wownero/api/exceptions/wallet_opening_exception.dart';
 import 'package:cw_wownero/api/wallet_manager.dart' as wownero_wallet_manager;
 import 'package:cw_wownero/api/wallet_manager.dart';
+import 'package:cw_wownero/wownero_cache_recovery.dart';
 import 'package:cw_wownero/wownero_wallet.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hive/hive.dart';
@@ -137,71 +137,71 @@ class WowneroWalletService extends WalletService<
 
   @override
   Future<WowneroWallet> openWallet(String name, String password) async {
-    WowneroWallet? wallet;
+    final path = await pathForWallet(name: name, type: getType());
+    if (walletFilesExist(path)) await repairOldAndroidWallet(name);
+
+    Object firstError;
+    StackTrace firstStack;
     try {
-      final path = await pathForWallet(name: name, type: getType());
-
-      if (walletFilesExist(path)) {
-        await repairOldAndroidWallet(name);
-      }
-
-      await wownero_wallet_manager.openWalletAsync({'path': path, 'password': password});
-      final walletInfo = await WalletInfo.get(name, getType());
-      if (walletInfo == null) {
-        throw Exception('Wallet not found');
-      }
-
-      wallet = WowneroWallet(
-          walletInfo: walletInfo,
-          derivationInfo: await walletInfo.getDerivationInfo(),
-          unspentCoinsInfo: unspentCoinsInfoSource,
-          password: password);
-
-      final isValid = await wallet.walletAddresses.validate();
-
-      if (!isValid) {
-        await restoreOrResetWalletFiles(name);
-        wallet.close(shouldCleanup: false);
-        return openWallet(name, password);
-      }
-
-      await wallet.init();
-      return wallet;
+      return await _openWalletOnce(name, path, password);
     } catch (e, s) {
-      rethrow;
-      // TODO: Implement Exception for wallet list service.
-
-      final bool isBadAlloc = e.toString().contains('bad_alloc') ||
-          (e is WalletOpeningException &&
-              (e.message == 'std::bad_alloc' || e.message.contains('bad_alloc')));
-
-      final bool doesNotCorrespond = e.toString().contains('does not correspond') ||
-          (e is WalletOpeningException && e.message.contains('does not correspond'));
-
-      final bool isMissingCacheFilesIOS = e.toString().contains('basic_string') ||
-          (e is WalletOpeningException && e.message.contains('basic_string'));
-
-      final bool isMissingCacheFilesAndroid = e.toString().contains('input_stream') ||
-          e.toString().contains('input stream error') ||
-          (e is WalletOpeningException &&
-              (e.message.contains('input_stream') || e.message.contains('input stream error')));
-
-      final bool invalidSignature = e.toString().contains('invalid signature') ||
-          (e is WalletOpeningException && e.message.contains('invalid signature'));
-
-      if (!isBadAlloc &&
-          !doesNotCorrespond &&
-          !isMissingCacheFilesIOS &&
-          !isMissingCacheFilesAndroid &&
-          !invalidSignature &&
-          wallet != null &&
-          wallet.onError != null) {
-        wallet.onError!(FlutterErrorDetails(exception: e, stack: s));
-      }
-
-      await restoreOrResetWalletFiles(name);
-      return openWallet(name, password);
+      firstError = e;
+      firstStack = s;
     }
+
+    final recovery = WowneroCacheRecovery(path);
+    // A wallet that did open may have a sync running on it; leave its files be.
+    final canRecover = openedWalletsByPath[path] == null &&
+        recovery.canRecover &&
+        (firstError is WowneroWalletLoadingException || isWowneroCacheError(firstError));
+
+    // Each step runs once, so a wallet that cannot be opened fails instead of
+    // reloading forever.
+    if (canRecover) {
+      for (final prepare in [
+        if (recovery.hasBackup) recovery.useBackup,
+        recovery.useKeysOnly,
+      ]) {
+        try {
+          prepare();
+          return await _openWalletOnce(name, path, password);
+        } catch (e) {
+          // It opened and failed later; its files are in use.
+          if (openedWalletsByPath[path] != null) rethrow;
+          printV('Wownero wallet recovery step failed: $e');
+        }
+      }
+      try {
+        recovery.rollback();
+      } catch (e) {
+        printV('Could not put the Wownero cache back: $e');
+      }
+    }
+
+    Error.throwWithStackTrace(firstError, firstStack);
+  }
+
+  Future<WowneroWallet> _openWalletOnce(String name, String path, String password) async {
+    await wownero_wallet_manager.openWalletAsync({'path': path, 'password': password});
+    final walletInfo = await WalletInfo.get(name, getType());
+    if (walletInfo == null) {
+      throw Exception('Wallet not found');
+    }
+
+    final wallet = WowneroWallet(
+        walletInfo: walletInfo,
+        derivationInfo: await walletInfo.getDerivationInfo(),
+        unspentCoinsInfo: unspentCoinsInfoSource,
+        password: password);
+
+    if (!await wallet.walletAddresses.validate()) {
+      await wallet.close(shouldCleanup: false);
+      wownero_wallet_manager.discardWallet(path);
+      throw WowneroWalletLoadingException();
+    }
+
+    await wallet.init();
+    return wallet;
   }
 
   @override

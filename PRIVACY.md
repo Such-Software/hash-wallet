@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Effective: August 15, 2026**
+**Effective: December 3, 2026**
 
 The canonical, always-current version of this policy is published at
 **https://hash.boats/privacy**. This file mirrors it for the source repository;
@@ -56,8 +56,9 @@ Your seed phrase/mnemonic, derived private keys and addresses, local transaction
 history, wallet labels and contacts, app preferences, and your PIN/biometric
 state. These are stored in your device's secure storage (Keychain on iOS/macOS,
 Keystore on Android, encrypted file storage on Windows/Linux). They are not
-transmitted anywhere by Hash Bags. Uninstalling the app deletes them; your seed
-phrase still restores the wallet elsewhere.
+transmitted anywhere by Hash Bags. Uninstalling the app deletes its files; iOS
+and macOS may keep Keychain entries. Your seed phrase still restores the wallet
+elsewhere.
 
 ## What goes over the network when you use the app
 
@@ -93,6 +94,16 @@ phrase still restores the wallet elsewhere.
   amount, receiving address) are sent to Trocador's API. Trocador is an
   independent controller with its own policy at
   https://trocador.app/en/privacypolicy/.
+  In versions up to 1.0.6, the app also asked Trocador to send status updates for
+  each swap to `prices.neroswap.com`, a service we operate. Those updates contain
+  the swap's details, are kept for up to 14 days, and can be read by anyone who
+  has the swap ID. Version 1.0.7 no longer asks for them.
+- **NFT and token lookups (Ethereum-type wallets).** In versions up to 1.0.6, the
+  app sent the address of an open Ethereum-type wallet to Moralis
+  (`deep-index.moralis.io`) to look for NFTs, and sent token contract addresses
+  when you added a token. Moralis also saw your IP. From version 1.0.7 the app
+  makes these requests only in builds that include a Moralis key. Our builds do
+  not include one.
 - **MoonPay (buying/selling with fiat, where available).** Optional; may not be
   offered in every region or version. The flow opens in your external browser
   and the transaction is with MoonPay. MoonPay independently performs KYC/AML and

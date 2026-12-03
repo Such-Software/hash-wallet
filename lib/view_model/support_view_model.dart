@@ -1,4 +1,5 @@
-import 'package:hash_wallet/.secrets.g.dart' as secrets;
+import 'dart:io';
+
 import 'package:hash_wallet/generated/i18n.dart';
 import 'package:hash_wallet/store/app_store.dart';
 import 'package:hash_wallet/view_model/settings/link_list_item.dart';
@@ -27,7 +28,8 @@ abstract class SupportViewModelBase with Store {
               hasIconColor: true,
               linkTitle: 'github.com/Such-Software/hash-wallet/issues',
               link: 'https://github.com/Such-Software/hash-wallet/issues'),
-          LinkListItem(
+          if (Platform.isAndroid)
+            LinkListItem(
               title: 'GitHub Releases',
               icon: 'assets/images/github.png',
               hasIconColor: true,
@@ -46,31 +48,6 @@ abstract class SupportViewModelBase with Store {
               linkTitle: 'hash.boats/terms',
               link: 'https://hash.boats/terms'),
           LinkListItem(
-              title: 'ChangeNow',
-              icon: 'assets/images/change_now.png',
-              linkTitle: 'support@changenow.io',
-              link: 'mailto:support@changenow.io'),
-          // LinkListItem(
-          //     title: 'SideShift',
-          //     icon: 'assets/images/sideshift.png',
-          //     linkTitle: 'help.sideshift.ai',
-          //     link: 'https://help.sideshift.ai/en/'),
-          LinkListItem(
-              title: 'SimpleSwap',
-              icon: 'assets/images/simpleSwap.png',
-              linkTitle: 'support@simpleswap.io',
-              link: 'mailto:support@simpleswap.io'),
-          LinkListItem(
-              title: 'Exolix',
-              icon: 'assets/images/exolix.png',
-              linkTitle: 'support@exolix.com',
-              link: 'mailto:support@exolix.com'),
-          LinkListItem(
-              title: 'SwapTrade',
-              icon: 'assets/images/swap_trade.png',
-              linkTitle: 'help.swaptrade.io',
-              link: 'https://help.swaptrade.io/contact/'),
-          LinkListItem(
               title: 'Trocador',
               icon: 'assets/images/trocador.png',
               linkTitle: 'mail@trocador.app',
@@ -79,14 +56,7 @@ abstract class SupportViewModelBase with Store {
 
   final docsUrl = 'https://github.com/Such-Software/hash-wallet';
 
-  String fetchUrl({String locale = "en", String authToken = ""}) {
-    var supportUrl =
-        "https://app.chatwoot.com/widget?website_token=${secrets.chatwootWebsiteToken}&locale=${locale}";
-
-    if (authToken.isNotEmpty) supportUrl += "&cw_conversation=$authToken";
-
-    return supportUrl;
-  }
+  final supportEmail = 'support@such.software';
 
   String get appVersion =>
       "${isMoneroOnly ? "Monero.com" : "Hash Bags"} - ${_appStore.settingsStore.appVersion}";

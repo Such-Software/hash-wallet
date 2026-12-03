@@ -890,6 +890,8 @@ $messageDetails''';
   }
 
   Future<String> getTokenDetails(String contractAddress, String chainName) async {
+    if (secrets.moralisApiKey.isEmpty) return contractAddress;
+
     final uri = Uri.https(
       'deep-index.moralis.io',
       '/api/v2.2/erc20/metadata',

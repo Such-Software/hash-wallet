@@ -237,12 +237,6 @@ class TrocadorExchangeProvider extends ExchangeProvider {
       if (request.toAddressExtraId.isNotEmpty) 'address_memo': request.toAddressExtraId,
       'refund': request.refundAddress,
       'refund_memo': '0',
-      // Hash Bags: route trade-status updates through our Cloudflare Worker
-      // (github.com/Such-Software/hash-wallet-prices). Trocador POSTs the trade
-      // body on every status change; the wallet polls our worker for the
-      // cached status instead of hammering Trocador. Per their commercial
-      // team's request to use webhooks over polling.
-      'webhook': 'https://prices.neroswap.com/v1/trocador-webhook',
     };
 
     if (isFixedRateMode) {

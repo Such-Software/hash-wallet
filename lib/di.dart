@@ -127,7 +127,6 @@ import 'package:hash_wallet/src/screens/setup_2fa/setup_2fa_qr_page.dart';
 import 'package:hash_wallet/src/screens/setup_pin_code/setup_pin_code.dart';
 import 'package:hash_wallet/src/screens/start_tor/start_tor_page.dart';
 import 'package:hash_wallet/src/screens/support/support_page.dart';
-import 'package:hash_wallet/src/screens/support_chat/support_chat_page.dart';
 import 'package:hash_wallet/src/screens/support_other_links/support_other_links_page.dart';
 import 'package:hash_wallet/src/screens/trade_details/trade_details_page.dart';
 import 'package:hash_wallet/src/screens/transaction_details/rbf_details_page.dart';
@@ -289,6 +288,25 @@ late Box<Order> _ordersSource;
 late Box<UnspentCoinsInfo> _unspentCoinsInfoSource;
 late Box<PayjoinSession> _payjoinSessionSource;
 late Box<AnonpayInvoiceInfo> _anonpayInvoiceInfoSource;
+
+/// Shows why the current wallet did not load, and its seed if one could be read.
+/// Call only once the user has passed every unlock step.
+void _reportFailedWalletLoad(void Function(String text) changeProcessText) {
+  bool report() {
+    final error = loginError;
+    if (error == null) return false;
+    loginError = null;
+    changeProcessText('ERROR: $error'.trim());
+    getIt.get<WalletLoadingService>().showSeedsAwaitingUnlock();
+    return true;
+  }
+
+  if (report()) return;
+  Timer.periodic(const Duration(seconds: 1), (timer) {
+    if (report() || getIt.get<AppStore>().wallet != null || timer.tick > 300) timer.cancel();
+  });
+}
+
 Future<void> setup({
   required Box<Contact> contactSource,
   required Box<Template> templates,
@@ -429,7 +447,11 @@ void _registerCoreSingletons(SettingsStore settingsStore) {
   getIt.registerFactory<WalletLoadingService>(() => WalletLoadingService(
       getIt.get<SharedPreferences>(),
       getIt.get<KeyService>(),
-      (WalletType type) => getIt.get<WalletService>(param1: type)));
+      (WalletType type) => getIt.get<WalletService>(param1: type),
+      canShowSeeds: () =>
+          SettingsStoreBase.walletPasswordDirectInput ||
+          const [AuthenticationState.allowed, AuthenticationState.allowedCreate]
+              .contains(getIt.get<AuthenticationStore>().state)));
 
   getIt.registerFactoryParam<WalletNewVM, NewWalletArguments, void>(
       (newWalletArgs, _) => WalletNewVM(
@@ -677,9 +699,7 @@ void _registerAuthAndSecurity(List<WalletInfo> walletList, GlobalKey<NavigatorSt
 
               totpAuthPageState.changeProcessText('Loading the wallet');
 
-              if (loginError != null) {
-                totpAuthPageState.changeProcessText('ERROR: ${loginError.toString()}'.trim());
-              }
+              _reportFailedWalletLoad(totpAuthPageState.changeProcessText);
 
               ReactionDisposer? _reaction;
               _reaction = reaction((_) => appStore.wallet, (Object? _) {
@@ -706,10 +726,7 @@ void _registerAuthAndSecurity(List<WalletInfo> walletList, GlobalKey<NavigatorSt
 
         authPageState.changeProcessText('Loading the wallet');
 
-        if (loginError != null) {
-          authPageState.changeProcessText('ERROR: ${loginError.toString()}'.trim());
-          loginError = null;
-        }
+        _reportFailedWalletLoad(authPageState.changeProcessText);
 
         ReactionDisposer? _reaction;
         _reaction = reaction((_) => appStore.wallet, (Object? _) {
@@ -718,17 +735,6 @@ void _registerAuthAndSecurity(List<WalletInfo> walletList, GlobalKey<NavigatorSt
           final linkViewModel = getIt.get<LinkViewModel>();
           if (linkViewModel.currentLink != null) {
             linkViewModel.handleLink();
-          }
-        });
-
-        Timer.periodic(Duration(seconds: 1), (timer) {
-          if (timer.tick > 30) {
-            timer.cancel();
-          }
-
-          if (loginError != null) {
-            authPageState.changeProcessText('ERROR: ${loginError.toString()}'.trim());
-            timer.cancel();
           }
         });
       }
@@ -1406,9 +1412,6 @@ void _registerBuyAndSupport() {
   getIt.registerFactory(() => SupportViewModel(getIt.get<AppStore>()));
 
   getIt.registerFactory(() => SupportPage(getIt.get<SupportViewModel>()));
-
-  getIt.registerFactory(() =>
-      SupportChatPage(getIt.get<SupportViewModel>(), secureStorage: getIt.get<SecureStorage>()));
 
   getIt.registerFactory(() => SupportOtherLinksPage(getIt.get<SupportViewModel>()));
 

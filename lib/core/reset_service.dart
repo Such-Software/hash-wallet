@@ -33,7 +33,11 @@ class ResetService {
     SecureKey.totpSecretKey,
     SecureKey.pinTimeOutDuration,
     SecureKey.lastAuthTimeMilliseconds,
+    SecureKey.enableDuressPin,
     'PIN_CODE_PASSWORD',
+    // iOS keeps the Keychain across a reinstall. A leftover Duress PIN would
+    // still wipe every wallet when entered.
+    'DURESS_PIN_CODE_PASSWORD',
   ];
 
   static const List<String> _walletPreferencesKeys = [
@@ -116,6 +120,7 @@ class ResetService {
     settingsStore.shouldRequireTOTP2FAForCreatingNewWallets = false;
     settingsStore.shouldRequireTOTP2FAForAllSecurityAndBackupSettings = false;
     settingsStore.allowBiometricalAuthentication = false;
+    settingsStore.enableDuressPin = false;
   }
 
   Future<void> _clearWalletPreferences(SharedPreferences sharedPreferences) async {

@@ -90,21 +90,9 @@
                 <data android:scheme="polygon" />
                 <data android:scheme="polygon-wallet" />
                 <data android:scheme="polygon_wallet" />
-                <data android:scheme="solana" />
-                <data android:scheme="solana-wallet" />
-                <data android:scheme="solana_wallet" />
-                <data android:scheme="tron" />
-                <data android:scheme="tron-wallet" />
-                <data android:scheme="tron_wallet" />
                 <data android:scheme="wownero" />
                 <data android:scheme="wownero-wallet" />
                 <data android:scheme="wownero_wallet" />
-                <data android:scheme="zano" />
-                <data android:scheme="zano-wallet" />
-                <data android:scheme="zano_wallet" />
-                <data android:scheme="decred" />
-                <data android:scheme="decred-wallet" />
-                <data android:scheme="decred_wallet" />
                 <data android:scheme="dogecoin" />
                 <data android:scheme="dogecoin-wallet" />
                 <data android:scheme="dogecoin_wallet" />
@@ -117,13 +105,6 @@
                 <data android:scheme="bsc" />
                 <data android:scheme="bsc-wallet" />
                 <data android:scheme="bsc_wallet" />
-                <data android:scheme="robinhood" />
-                <data android:scheme="robinhood-wallet" />
-                <data android:scheme="robinhood_wallet" />
-                <data android:scheme="zcash" />
-                <data android:scheme="zcash-wallet" />
-                <data android:scheme="lightning" />
-                <data android:scheme="lightning-wallet" />
             </intent-filter>
             <!-- nano-gpt link scheme -->
             <intent-filter android:autoVerify="true">

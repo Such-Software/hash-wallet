@@ -50,7 +50,8 @@ class _AssetsHistorySectionState extends State<AssetsHistorySection> {
     final hasAssetsTab = widget.dashboardViewModel.balanceViewModel.isHomeScreenSettingsEnabled ||
         (widget.dashboardViewModel.hasMweb && widget.dashboardViewModel.mwebEnabled);
     final hasAssetsButton = widget.dashboardViewModel.balanceViewModel.isHomeScreenSettingsEnabled;
-    final hasNftTab = isNFTACtivatedChain(widget.dashboardViewModel.wallet.type,
+    final hasNftTab = NFTViewModelBase.isAvailable &&
+        isNFTACtivatedChain(widget.dashboardViewModel.wallet.type,
         chainId: widget.dashboardViewModel.wallet.chainId);
     tabs = [
       if (hasAssetsTab)

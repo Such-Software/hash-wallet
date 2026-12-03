@@ -104,6 +104,8 @@ abstract class ExchangeTradeViewModelBase with Store {
 
   Timer? timer;
 
+  void dispose() => timer?.cancel();
+
   final FiatConversionStore fiatConversionStore;
 
   FiatCurrency get fiat => sendViewModel.fiat;
@@ -182,9 +184,9 @@ abstract class ExchangeTradeViewModelBase with Store {
       final updatedTrade = await _provider!.findTradeById(id: trade.id);
 
       trade.mergeFindTradeByIdResult(updatedTrade);
+      // Never write this trade back to the store: a newer swap may be current
+      // there, and its deposit is built from the store's trade.
       await trade.save();
-      tradesStore.setTrade(trade);
-
     } catch (e) {
       printV(e.toString());
     }

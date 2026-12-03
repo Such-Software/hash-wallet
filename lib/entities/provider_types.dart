@@ -1,3 +1,4 @@
+import 'package:cw_core/crypto_currency.dart';
 import 'package:hash_wallet/buy/buy_provider.dart';
 import 'package:hash_wallet/buy/moonpay/moonpay_provider.dart';
 import 'package:hash_wallet/di.dart';
@@ -52,6 +53,12 @@ class ProvidersHelper {
   // Sell/off-ramp: enable by mirroring the buy line below once tested.
   static List<ProviderType> getAvailableBuyProviderTypes() =>
       secrets.moonPayApiKey.isNotEmpty ? [ProviderType.moonpay] : [];
+
+  /// Whether Buy should be offered for [currency] in this build.
+  static bool canBuy(CryptoCurrency currency) =>
+      getAvailableBuyProviderTypes().isNotEmpty &&
+      MoonPayProvider.currencyCodeFor(currency) != null;
+
   static List<ProviderType> getAvailableSellProviderTypes() => [];
 
   static BuyProvider getProviderByType(ProviderType type) {

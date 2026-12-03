@@ -53,7 +53,8 @@ abstract class BuySellViewModelBase extends WalletChangeListenerViewModel with S
     fiatCurrencies =
         FiatCurrency.all.where((currency) => !excludeFiatCurrencies.contains(currency)).toList();
     cryptoCurrencies = CryptoCurrency.all
-        .where((currency) => !excludeCryptoCurrencies.contains(currency))
+        .where((currency) =>
+            !excludeCryptoCurrencies.contains(currency) && ProvidersHelper.canBuy(currency))
         .toList();
     _initialize();
 

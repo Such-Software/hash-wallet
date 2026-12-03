@@ -329,6 +329,17 @@ String _lastOpenedWallet = "";
 
 Map<String, wownero.wallet> openedWalletsByPath = {};
 
+/// Closes a wallet without storing it, so that [loadWallet] reads its files again.
+void discardWallet(String path) {
+  final opened = openedWalletsByPath.remove(path);
+  if (opened == null) return;
+  if (wptr?.address == opened.address) {
+    txhistory = null;
+    wptr = null;
+  }
+  wownero.WalletManager_closeWallet(wmPtr, opened, false);
+}
+
 void loadWallet({required String path, required String password, int nettype = 0}) {
   if (openedWalletsByPath[path] != null) {
     txhistory = null;
@@ -345,13 +356,15 @@ void loadWallet({required String path, required String password, int nettype = 0
     txhistory = null;
     final newWptr = wownero.WalletManager_openWallet(wmPtr, path: path, password: password);
 
-    _lastOpenedWallet = path;
     final status = wownero.Wallet_status(newWptr);
     if (status != 0) {
       final err = wownero.Wallet_errorString(newWptr);
       printV(err);
       throw WalletOpeningException(message: err);
     }
+    // Only after a successful open: otherwise a retry would skip the open and
+    // leave the previous wallet's pointer in place.
+    _lastOpenedWallet = path;
     wptr = newWptr;
     openedWalletsByPath[path] = wptr!;
   }

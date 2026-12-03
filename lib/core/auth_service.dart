@@ -115,7 +115,10 @@ class AuthService with Store {
       return true;
     }
 
-    // Check for duress pin
+    // Entering the duress PIN erases every wallet, so it only counts while the
+    // user has the feature switched on.
+    if (!settingsStore.enableDuressPin) return false;
+
     final duressKey = generateStoreKeyFor(key: SecretStoreKey.duressPinCodePassword);
     final encodedDuressPin = await secureStorage.read(key: duressKey);
 

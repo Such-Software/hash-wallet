@@ -10,8 +10,8 @@ String backupFileName(String originalPath) {
   return pathParts.join('/');
 }
 
-Future<void> backupWalletFiles(String name) async {
-  final path = await pathForWallet(name: name, type: WalletType.monero);
+Future<void> backupWalletFiles(String name, {WalletType type = WalletType.monero}) async {
+  final path = await pathForWallet(name: name, type: type);
   final cacheFile = File(path);
   final keysFile = File('$path.keys');
   final addressListFile = File('$path.address.txt');
@@ -32,8 +32,8 @@ Future<void> backupWalletFiles(String name) async {
   }
 }
 
-Future<void> restoreWalletFiles(String name) async {
-  final walletDirPath = await pathForWalletDir(name: name, type: WalletType.monero);
+Future<void> restoreWalletFiles(String name, {WalletType type = WalletType.monero}) async {
+  final walletDirPath = await pathForWalletDir(name: name, type: type);
   final cacheFilePath = '$walletDirPath/$name';
   final keysFilePath = '$walletDirPath/$name.keys';
   final addressListFilePath = '$walletDirPath/$name.address.txt';
@@ -54,10 +54,10 @@ Future<void> restoreWalletFiles(String name) async {
   }
 }
 
-Future<void> resetCache(String name) async {
-  await removeCache(name);
+Future<void> resetCache(String name, {WalletType type = WalletType.monero}) async {
+  await removeCache(name, type: type);
 
-  final walletDirPath = await pathForWalletDir(name: name, type: WalletType.monero);
+  final walletDirPath = await pathForWalletDir(name: name, type: type);
   final cacheFilePath = '$walletDirPath/$name';
   final backupCacheFile = File(backupFileName(cacheFilePath));
   if (backupCacheFile.existsSync()) {
@@ -65,8 +65,8 @@ Future<void> resetCache(String name) async {
   }
 }
 
-Future<bool> backupWalletFilesExists(String name) async {
-  final walletDirPath = await pathForWalletDir(name: name, type: WalletType.monero);
+Future<bool> backupWalletFilesExists(String name, {WalletType type = WalletType.monero}) async {
+  final walletDirPath = await pathForWalletDir(name: name, type: type);
   final cacheFilePath = '$walletDirPath/$name';
   final keysFilePath = '$walletDirPath/$name.keys';
   final addressListFilePath = '$walletDirPath/$name.address.txt';
@@ -80,8 +80,8 @@ Future<bool> backupWalletFilesExists(String name) async {
 }
 
 // WARNING: Transaction keys and your Polyseed CANNOT be recovered if this file is deleted
-Future<void> removeCache(String name) async {
-  final path = await pathForWallet(name: name, type: WalletType.monero);
+Future<void> removeCache(String name, {WalletType type = WalletType.monero}) async {
+  final path = await pathForWallet(name: name, type: type);
   final cacheFile = File(path);
   final backgroundCacheFile = File(path + ".background");
   if (cacheFile.existsSync()) {
@@ -92,13 +92,13 @@ Future<void> removeCache(String name) async {
   }
 }
 
-Future<void> restoreOrResetWalletFiles(String name) async {
-  final backupsExists = await backupWalletFilesExists(name);
+Future<void> restoreOrResetWalletFiles(String name, {WalletType type = WalletType.monero}) async {
+  final backupsExists = await backupWalletFilesExists(name, type: type);
 
   if (backupsExists) {
-    await removeCache(name);
+    await removeCache(name, type: type);
     // TODO(mrcyjanek): is this needed?
     // If we remove cache then wallet should be restored from .keys file.
-    await restoreWalletFiles(name);
+    await restoreWalletFiles(name, type: type);
   }
 }
